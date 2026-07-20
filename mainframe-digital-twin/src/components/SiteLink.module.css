@@ -1,0 +1,48 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  min-width: 120px;
+}
+
+.fromCity, .toCity {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.line {
+  flex: 1;
+  border-top: 2px dashed #0f62fe;
+  opacity: 0.4;
+}
+
+.badge {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 5px 10px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.badgeTitle {
+  font-size: 10px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.badgeLatency {
+  font-size: 9px;
+  color: #3b82f6;
+  font-weight: 600;
+  margin-top: 1px;
+}

@@ -1,0 +1,59 @@
+.tabs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 24px;
+  background: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: #57606a;
+  transition: all 0.15s;
+}
+
+.tab:hover {
+  border-color: #bfdbfe;
+  background: #f7f8fa;
+}
+
+.tab.active {
+  border-color: var(--tab-accent);
+  background: var(--tab-light);
+  color: var(--tab-accent);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.city {
+  font-weight: 700;
+}
+
+.role {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.badge {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #f0f0f0;
+  color: #57606a;
+}

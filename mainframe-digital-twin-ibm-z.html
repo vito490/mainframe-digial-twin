@@ -1,0 +1,543 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IBM Z — Mainframe Digital Twin</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #ffffff;
+    color: #1f2328;
+  }
+
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .logo-ibm {
+    background: #3b82d4;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1.5px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 12px;
+    color: #57606a;
+  }
+  .status-dot { width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:5px; }
+
+  /* ── Layout ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 200px 1fr 280px;
+    height: calc(100vh - 56px);
+    overflow: hidden;
+  }
+
+  nav {
+    border-right: 1px solid #e5e7eb;
+    padding: 20px 0;
+    overflow-y: auto;
+    background: #f7f8fa;
+  }
+  .nav-section {
+    font-size: 10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+    color: #57606a;padding:14px 18px 4px;
+  }
+  .nav-item {
+    padding: 8px 18px;cursor:pointer;color:#57606a;font-size:13px;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover { background:#eef0f3;color:#1f2328; }
+  .nav-item.active { background:#e8f0fb;color:#3b82d4;border-left-color:#3b82d4;font-weight:600; }
+
+  main { overflow-y:auto;padding:24px 28px;background:#ffffff; }
+
+  .page-title { font-size:20px;font-weight:700;color:#1f2328;margin-bottom:2px; }
+  .page-sub { font-size:12px;color:#57606a;margin-bottom:24px; }
+
+  /* KPIs */
+  .kpi-row { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px; }
+  .kpi-card {
+    background:#f7f8fa;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;
+  }
+  .kpi-label { font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.5px; }
+  .kpi-value { font-size:28px;font-weight:700;color:#1f2328;line-height:1.1;margin:4px 0 3px; }
+  .kpi-unit { font-size:14px;font-weight:400;color:#57606a; }
+  .kpi-delta { font-size:11px; }
+  .up { color:#ef4444; }
+  .down { color:#16a34a; }
+
+  .section-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
+  .section-title { font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:.7px; }
+  .section-tag {
+    font-size:10px;background:#eff6ff;color:#3b82d4;
+    border:1px solid #bfdbfe;border-radius:4px;padding:2px 8px;font-weight:600;
+  }
+
+  /* ── MAP AREA ── */
+  .map-section {
+    background:#f7f8fa;border:1px solid #e5e7eb;border-radius:12px;
+    padding:20px;margin-bottom:28px;position:relative;overflow:hidden;
+  }
+  .map-container { position:relative;width:100%;height:420px; }
+  .map-svg { width:100%;height:100%; }
+
+  /* City labels */
+  .city-pin-label {
+    position:absolute;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:10px 14px;
+    min-width:160px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  .city-name { font-size:13px;font-weight:700;color:#1f2328;margin-bottom:2px; }
+  .city-role { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px; }
+  .city-role.primary { color:#3b82d4; }
+  .city-role.dr { color:#7c5cd8; }
+  .city-role.ha { color:#16a34a; }
+  .city-detail { font-size:11px;color:#57606a;margin-top:4px; }
+
+  /* ── Mainframe SVG illustration ── */
+
+  /* ── Chart ── */
+  .chart-section {
+    background:#f7f8fa;border:1px solid #e5e7eb;border-radius:10px;padding:16px 20px;margin-bottom:28px;
+  }
+  .chart-area { height:140px;margin:12px 0 4px;position:relative; }
+  .chart-svg { width:100%;height:100%; }
+  .chart-legend { display:flex;gap:16px;font-size:11px;color:#57606a;margin-top:6px; }
+  .legend-dot { width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle; }
+
+  /* LPAR table */
+  .lpar-table { width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px; }
+  .lpar-table th {
+    text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+    color:#57606a;padding:7px 10px;border-bottom:1px solid #e5e7eb;
+  }
+  .lpar-table td { padding:9px 10px;border-bottom:1px solid #f0f1f3;color:#1f2328; }
+  .lpar-table tr:hover td { background:#f7f8fa; }
+  .bar-bg { background:#e5e7eb;border-radius:3px;height:6px;overflow:hidden;width:100px; }
+  .bar-fill { height:100%;border-radius:3px; }
+  .pill { display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700; }
+  .pill-green { background:#dcfce7;color:#15803d; }
+  .pill-yellow { background:#fef9c3;color:#a16207; }
+  .pill-blue { background:#eff6ff;color:#2563eb; }
+  .pill-purple { background:#f5f3ff;color:#7c3aed; }
+
+  /* Right panel */
+  .right-panel {
+    border-left:1px solid #e5e7eb;overflow-y:auto;padding:20px 18px;
+    background:#ffffff;display:flex;flex-direction:column;gap:16px;
+  }
+  .panel-card { background:#f7f8fa;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px; }
+  .panel-card-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#57606a;margin-bottom:10px; }
+  .scrt-item { display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f1f3;font-size:12px; }
+  .scrt-item:last-child { border-bottom:none; }
+  .scrt-key { color:#57606a; }
+  .scrt-val { color:#1f2328;font-weight:600; }
+  .scrt-val.accent { color:#3b82d4; }
+  .scrt-val.warn { color:#d97706; }
+  .scrt-val.good { color:#16a34a; }
+
+  .tools-grid { display:grid;grid-template-columns:1fr 1fr;gap:6px; }
+  .tool-chip {
+    background:#ffffff;border:1px solid #e5e7eb;border-radius:6px;
+    padding:7px 8px;font-size:10px;font-weight:600;color:#57606a;text-align:center;
+  }
+  .tool-chip.connected { border-color:#bfdbfe;color:#2563eb;background:#eff6ff; }
+  .tool-chip.connected::before { content:"● ";color:#22c55e;font-size:8px; }
+  .tool-chip.pending::before { content:"◌ ";color:#d97706;font-size:8px; }
+
+  footer {
+    text-align:center;font-size:11px;color:#57606a;padding:12px;
+    border-top:1px solid #e5e7eb;background:#f7f8fa;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-ibm">IBM</span>
+    <span style="color:#e5e7eb;font-weight:300">/</span>
+    <span>Z Digital Twin</span>
+    <span style="font-size:12px;color:#57606a;font-weight:400">— Mainframe Infrastructure Console</span>
+  </div>
+  <div class="header-right">
+    <span><span class="status-dot"></span>All systems operational</span>
+    <span>SCRT: <strong style="color:#1f2328">2024-Q4</strong></span>
+    <span style="color:#e5e7eb">|</span>
+    <span>Customer: <strong style="color:#1f2328">ACME Corp</strong></span>
+  </div>
+</header>
+
+<div class="shell">
+
+  <nav>
+    <div class="nav-section">Views</div>
+    <div class="nav-item active">⬡ Digital Twin</div>
+    <div class="nav-item">📊 Consumption</div>
+    <div class="nav-item">🗺 Environment Map</div>
+    <div class="nav-item">📈 Trend Analysis</div>
+    <div class="nav-section">Infrastructure</div>
+    <div class="nav-item">🖥 LPAR Detail</div>
+    <div class="nav-item">⚙️ Hardware Config</div>
+    <div class="nav-item">🔌 Engines / MSU</div>
+    <div class="nav-section">Sites</div>
+    <div class="nav-item">🏢 Milan — Primary</div>
+    <div class="nav-item">🔄 Rome — DR</div>
+    <div class="nav-section">Integration</div>
+    <div class="nav-item">🔗 IBM Tools</div>
+    <div class="nav-item">📋 Reports</div>
+  </nav>
+
+  <main>
+    <div class="page-title">Mainframe Digital Twin</div>
+    <div class="page-sub">Physical topology · SCRT-driven consumption · MSU trend · Updated today 14:32</div>
+
+    
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Peak MSU</div>
+        <div class="kpi-value">2<span class="kpi-unit">,430</span></div>
+        <div class="kpi-delta up">▲ 4.2% vs prev month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Median MSU (SCRT)</div>
+        <div class="kpi-value">1<span class="kpi-unit">,870</span></div>
+        <div class="kpi-delta down">▼ 1.1% vs prev month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active LPARs</div>
+        <div class="kpi-value">14<span class="kpi-unit"> / 18</span></div>
+        <div class="kpi-delta" style="color:#57606a">2 DR · 2 standby</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SW Cost Index</div>
+        <div class="kpi-value">98<span class="kpi-unit">%</span></div>
+        <div class="kpi-delta down">▼ 2pt — optimised</div>
+      </div>
+    </div>
+
+    
+    <div class="section-header">
+      <span class="section-title">Physical Site Topology — Italy</span>
+      <span class="section-tag">Live layout</span>
+    </div>
+    <div class="map-section">
+      <div class="map-container">
+        <svg class="map-svg" xmlns="http://www.w3.org/2000/svg">
+
+          
+          <g fill="#e8edf5" stroke="#c8d0dc" stroke-width="1.2">
+            
+            <polygon points="
+              120,60 160,50 200,52 240,48 280,50 310,55 340,52 370,55 400,50 420,58
+              430,70 440,80 450,75 460,85 455,95 445,100 440,110 430,115
+              420,108 410,112 400,108 385,112 370,110 360,115 345,118 330,112
+              315,118 300,115 285,120 270,115 255,120 240,115 225,118 210,112
+              195,115 180,108 165,112 150,105 140,95 130,88 118,75 120,60"></polygon>
+            
+            <polygon points="
+              345,118 360,115 370,110 385,112 400,108 410,112 420,108 430,115
+              435,125 440,135 445,145 448,158 445,168 440,178 435,188
+              430,198 425,210 420,220 415,232 410,242 405,252 400,262
+              395,272 388,282 382,292 375,300 368,308 360,315
+              352,310 345,305 340,295 338,285 340,275 342,265
+              340,255 338,245 335,235 333,225 330,215 328,205
+              325,195 323,185 320,175 318,165 315,155 313,145
+              315,135 320,128 330,122 345,118"></polygon>
+            
+            <polygon points="
+              382,292 388,282 395,272 400,262 408,268 415,275 420,285 418,295
+              412,302 405,308 398,312 390,315 382,310 378,302 382,292"></polygon>
+            
+            <polygon points="
+              340,295 345,305 352,310 360,315 365,322 362,332 355,338
+              345,338 335,332 328,322 330,312 338,305 340,295"></polygon>
+            
+            <ellipse cx="270" cy="360" rx="55" ry="28" transform="rotate(-12,270,360)"></ellipse>
+            
+            <ellipse cx="130" cy="270" rx="22" ry="42" transform="rotate(-8,130,270)"></ellipse>
+          </g>
+
+          
+          
+          <circle cx="268" cy="102" r="12" fill="#3b82d4" opacity=".15"></circle>
+          <circle cx="268" cy="102" r="7" fill="#3b82d4"></circle>
+          <circle cx="268" cy="102" r="3" fill="#ffffff"></circle>
+
+          
+          <g transform="translate(170, 62)">
+            
+            <rect x="0" y="12" width="52" height="64" rx="3" fill="#ffffff" stroke="#3b82d4" stroke-width="1.8"></rect>
+            
+            <polygon points="0,12 16,0 68,0 52,12" fill="#dbeafe" stroke="#3b82d4" stroke-width="1.2"></polygon>
+            
+            <polygon points="52,12 68,0 68,52 52,64" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"></polygon>
+            
+            <rect x="6" y="20" width="40" height="4" rx="1" fill="#bfdbfe"></rect>
+            <rect x="6" y="27" width="40" height="4" rx="1" fill="#bfdbfe"></rect>
+            <rect x="6" y="34" width="40" height="4" rx="1" fill="#dbeafe"></rect>
+            <rect x="6" y="41" width="40" height="4" rx="1" fill="#dbeafe"></rect>
+            <rect x="6" y="48" width="40" height="4" rx="1" fill="#eff6ff"></rect>
+            
+            <circle cx="10" cy="62" r="2.5" fill="#22c55e"></circle>
+            <circle cx="17" cy="62" r="2.5" fill="#3b82d4"></circle>
+            <circle cx="24" cy="62" r="2.5" fill="#22c55e"></circle>
+            
+            <text x="26" y="73" text-anchor="middle" fill="#3b82d4" font-size="6" font-weight="800">IBM Z</text>
+            
+            <rect x="44" y="20" width="5" height="32" rx="1" fill="#eff6ff" stroke="#bfdbfe" stroke-width=".5"></rect>
+          </g>
+
+          
+          <rect x="98" y="60" width="68" height="36" rx="5" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+          <text x="132" y="76" text-anchor="middle" fill="#1f2328" font-size="10" font-weight="700">Milano</text>
+          <text x="132" y="88" text-anchor="middle" fill="#3b82d4" font-size="8" font-weight="700">PRIMARY DC</text>
+
+          
+          <line x1="268" y1="102" x2="348" y2="228" stroke="#3b82d4" stroke-width="1.5" opacity=".5"></line>
+          
+          <rect x="275" y="148" width="72" height="22" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"></rect>
+          <text x="311" y="163" text-anchor="middle" fill="#3b82d4" font-size="8" font-weight="700">GDPS Sync ≤10ms</text>
+
+          
+          
+          <circle cx="348" cy="228" r="12" fill="#7c5cd8" opacity=".15"></circle>
+          <circle cx="348" cy="228" r="7" fill="#7c5cd8"></circle>
+          <circle cx="348" cy="228" r="3" fill="#ffffff"></circle>
+
+          
+          <g transform="translate(375, 196)">
+            
+            <rect x="0" y="10" width="44" height="54" rx="3" fill="#ffffff" stroke="#7c5cd8" stroke-width="1.8"></rect>
+            
+            <polygon points="0,10 14,0 58,0 44,10" fill="#f5f3ff" stroke="#7c5cd8" stroke-width="1.2"></polygon>
+            
+            <polygon points="44,10 58,0 58,44 44,54" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.2"></polygon>
+            
+            <rect x="5" y="17" width="34" height="4" rx="1" fill="#ddd6fe"></rect>
+            <rect x="5" y="24" width="34" height="4" rx="1" fill="#ddd6fe"></rect>
+            <rect x="5" y="31" width="34" height="4" rx="1" fill="#ede9fe"></rect>
+            <rect x="5" y="38" width="34" height="4" rx="1" fill="#ede9fe"></rect>
+            
+            <circle cx="9" cy="52" r="2.5" fill="#a78bfa"></circle>
+            <circle cx="16" cy="52" r="2.5" fill="#7c5cd8" opacity=".5"></circle>
+            
+            <text x="22" y="62" text-anchor="middle" fill="#7c5cd8" font-size="6" font-weight="800">IBM Z</text>
+          </g>
+
+          
+          <rect x="375" y="248" width="68" height="36" rx="5" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+          <text x="409" y="264" text-anchor="middle" fill="#1f2328" font-size="10" font-weight="700">Roma</text>
+          <text x="409" y="276" text-anchor="middle" fill="#7c5cd8" font-size="8" font-weight="700">DR SITE</text>
+
+          
+          <g transform="translate(510, 20)">
+            <rect x="0" y="0" width="160" height="72" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+            <text x="10" y="16" fill="#57606a" font-size="9" font-weight="700">LEGEND</text>
+            <circle cx="18" cy="30" r="5" fill="#3b82d4"></circle>
+            <text x="28" y="34" fill="#1f2328" font-size="10">Primary DC — Milan</text>
+            <circle cx="18" cy="48" r="5" fill="#7c5cd8"></circle>
+            <text x="28" y="52" fill="#1f2328" font-size="10">DR Site — Rome</text>
+            <line x1="10" y1="62" x2="26" y2="62" stroke="#3b82d4" stroke-width="1.5"></line>
+            <text x="28" y="66" fill="#57606a" font-size="10">GDPS Replication</text>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+    
+    <div class="section-header">
+      <span class="section-title">MSU Consumption Trend — SCRT Source</span>
+      <span class="section-tag">Last 12 months</span>
+    </div>
+    <div class="chart-section">
+      <div class="chart-area">
+        <svg class="chart-svg">
+          <line x1="0" y1="20" x2="700" y2="20" stroke="#f0f1f3" stroke-width="1"></line>
+          <line x1="0" y1="50" x2="700" y2="50" stroke="#f0f1f3" stroke-width="1"></line>
+          <line x1="0" y1="80" x2="700" y2="80" stroke="#f0f1f3" stroke-width="1"></line>
+          <line x1="0" y1="110" x2="700" y2="110" stroke="#f0f1f3" stroke-width="1"></line>
+
+          <polygon points="0,90 58,80 116,75 175,65 233,55 291,48 350,42 408,50 466,45 525,38 583,30 641,25 700,20 700,140 0,140" fill="#dbeafe" opacity=".5"></polygon>
+          <polyline points="0,90 58,80 116,75 175,65 233,55 291,48 350,42 408,50 466,45 525,38 583,30 641,25 700,20" fill="none" stroke="#3b82d4" stroke-width="2"></polyline>
+
+          <polygon points="0,105 58,98 116,94 175,88 233,82 291,78 350,74 408,80 466,76 525,72 583,66 641,62 700,58 700,140 0,140" fill="#f5f3ff" opacity=".5"></polygon>
+          <polyline points="0,105 58,98 116,94 175,88 233,82 291,78 350,74 408,80 466,76 525,72 583,66 641,62 700,58" fill="none" stroke="#7c5cd8" stroke-width="2"></polyline>
+
+          <text x="0" y="130" fill="#9ca3af" font-size="9">Jan</text>
+          <text x="58" y="130" fill="#9ca3af" font-size="9">Feb</text>
+          <text x="116" y="130" fill="#9ca3af" font-size="9">Mar</text>
+          <text x="175" y="130" fill="#9ca3af" font-size="9">Apr</text>
+          <text x="233" y="130" fill="#9ca3af" font-size="9">May</text>
+          <text x="291" y="130" fill="#9ca3af" font-size="9">Jun</text>
+          <text x="350" y="130" fill="#9ca3af" font-size="9">Jul</text>
+          <text x="408" y="130" fill="#9ca3af" font-size="9">Aug</text>
+          <text x="466" y="130" fill="#9ca3af" font-size="9">Sep</text>
+          <text x="525" y="130" fill="#9ca3af" font-size="9">Oct</text>
+          <text x="583" y="130" fill="#9ca3af" font-size="9">Nov</text>
+          <text x="641" y="130" fill="#9ca3af" font-size="9">Dec</text>
+          <text x="4" y="22" fill="#9ca3af" font-size="8">2400</text>
+          <text x="4" y="52" fill="#9ca3af" font-size="8">2100</text>
+          <text x="4" y="82" fill="#9ca3af" font-size="8">1800</text>
+          <text x="4" y="112" fill="#9ca3af" font-size="8">1500</text>
+        </svg>
+      </div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#3b82d4"></span>Peak MSU</span>
+        <span><span class="legend-dot" style="background:#7c5cd8"></span>4-hour Rolling Average (SCRT Median)</span>
+        <span style="margin-left:auto;font-size:10px;color:#9ca3af">Source: Sub-Capacity Reporting Tool · Updated monthly</span>
+      </div>
+    </div>
+
+    
+    <div class="section-header">
+      <span class="section-title">LPAR Consumption Breakdown</span>
+      <span class="section-tag">Primary CPC · This month</span>
+    </div>
+    <table class="lpar-table">
+      <thead>
+        <tr>
+          <th>LPAR</th><th>Type</th><th>Site</th><th>MSU Median</th><th>% cap</th><th>Usage</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>SYSA</strong></td><td>z/OS</td>
+          <td style="color:#3b82d4;font-weight:600">Milan</td>
+          <td>640</td><td>26%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:26%;background:#3b82d4"></div></div></td>
+          <td><span class="pill pill-green">Active</span></td>
+        </tr>
+        <tr>
+          <td><strong>SYSB</strong></td><td>z/OS</td>
+          <td style="color:#3b82d4;font-weight:600">Milan</td>
+          <td>510</td><td>21%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:21%;background:#3b82d4"></div></div></td>
+          <td><span class="pill pill-green">Active</span></td>
+        </tr>
+        <tr>
+          <td><strong>CICSPA</strong></td><td>CICS</td>
+          <td style="color:#3b82d4;font-weight:600">Milan</td>
+          <td>380</td><td>16%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:16%;background:#22c55e"></div></div></td>
+          <td><span class="pill pill-green">Active</span></td>
+        </tr>
+        <tr>
+          <td><strong>DBPROD</strong></td><td>DB2</td>
+          <td style="color:#3b82d4;font-weight:600">Milan</td>
+          <td>290</td><td>12%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:12%;background:#f59e0b"></div></div></td>
+          <td><span class="pill pill-yellow">Watch</span></td>
+        </tr>
+        <tr>
+          <td><strong>SYSDR1</strong></td><td>z/OS</td>
+          <td style="color:#7c5cd8;font-weight:600">Rome</td>
+          <td>—</td><td>0%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div></td>
+          <td><span class="pill pill-purple">Standby</span></td>
+        </tr>
+        <tr>
+          <td><strong>SYSDR2</strong></td><td>CICS</td>
+          <td style="color:#7c5cd8;font-weight:600">Rome</td>
+          <td>—</td><td>0%</td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div></td>
+          <td><span class="pill pill-purple">Standby</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </main>
+
+  
+  <aside class="right-panel">
+
+    
+    <div class="panel-card">
+      <div class="panel-card-title">Current MSU Load</div>
+      <div style="text-align:center;padding:8px 0">
+        <svg width="140" height="80" style="display:block;margin:0 auto">
+          <path d="M 14 70 A 56 56 0 0 1 126 70" fill="none" stroke="#e5e7eb" stroke-width="12" stroke-linecap="round"></path>
+          <path d="M 14 70 A 56 56 0 0 1 115 28" fill="none" stroke="#3b82d4" stroke-width="12" stroke-linecap="round"></path>
+          <text x="70" y="62" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="800">1870</text>
+          <text x="70" y="74" text-anchor="middle" fill="#57606a" font-size="9">of 2,430 MSU</text>
+        </svg>
+        <div style="font-size:11px;color:#57606a;margin-top:4px">77% utilization — within SLA</div>
+      </div>
+    </div>
+
+    
+    <div class="panel-card">
+      <div class="panel-card-title">SCRT Report Summary</div>
+      <div class="scrt-item"><span class="scrt-key">Report period</span><span class="scrt-val">Dec 2024</span></div>
+      <div class="scrt-item"><span class="scrt-key">4h Avg MSU</span><span class="scrt-val accent">1,870</span></div>
+      <div class="scrt-item"><span class="scrt-key">Peak MSU</span><span class="scrt-val accent">2,430</span></div>
+      <div class="scrt-item"><span class="scrt-key">Billable MSU</span><span class="scrt-val">1,870</span></div>
+      <div class="scrt-item"><span class="scrt-key">MLC programs</span><span class="scrt-val">12</span></div>
+      <div class="scrt-item"><span class="scrt-key">Cost trend</span><span class="scrt-val good">▼ 2% MoM</span></div>
+      <div class="scrt-item"><span class="scrt-key">Next report</span><span class="scrt-val warn">Jan 31, 2025</span></div>
+    </div>
+
+    
+    <div class="panel-card">
+      <div class="panel-card-title">Hardware Config — Milan CPC</div>
+      <div class="scrt-item"><span class="scrt-key">Model</span><span class="scrt-val">IBM z16 A02</span></div>
+      <div class="scrt-item"><span class="scrt-key">CP engines</span><span class="scrt-val">8</span></div>
+      <div class="scrt-item"><span class="scrt-key">zIIP engines</span><span class="scrt-val accent">6</span></div>
+      <div class="scrt-item"><span class="scrt-key">IFL engines</span><span class="scrt-val">4</span></div>
+      <div class="scrt-item"><span class="scrt-key">Memory</span><span class="scrt-val">2 TB</span></div>
+      <div class="scrt-item"><span class="scrt-key">zIIP offload</span><span class="scrt-val good">34%</span></div>
+    </div>
+
+    
+    <div class="panel-card">
+      <div class="panel-card-title">IBM Tools Integration</div>
+      <div class="tools-grid">
+        <div class="tool-chip connected">watsonx</div>
+        <div class="tool-chip connected">OMEGAMON</div>
+        <div class="tool-chip connected">GDPS</div>
+        <div class="tool-chip connected">RMF Monitor</div>
+        <div class="tool-chip pending">SCRT Portal</div>
+        <div class="tool-chip pending">z/OSMF</div>
+        <div class="tool-chip pending">Turbonomic</div>
+        <div class="tool-chip pending">AI Insights</div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:#9ca3af">● connected  ◌ pending</div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer style="border-top:1px solid #e5e7eb">Made with IBM Bob</footer>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+/* 3D cabinet stage */
+.scene {
+  position: relative;
+  width: 320px;
+  height: 380px;
+  perspective: 1000px;
+  flex-shrink: 0;
+}
+
+.cabinet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotateX(10deg) rotateY(-28deg);
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: default;
+}
+
+.cabinet:hover {
+  transform: translate(-50%, -50%) rotateX(7deg) rotateY(-18deg) scale(1.03);
+}
+
+/* ── Faces ── */
+.faceFront {
+  position: relative;
+  width: 180px;
+  height: 260px;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  border-radius: 6px 6px 4px 4px;
+  transform: translateZ(44px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.faceTop {
+  position: absolute;
+  width: 180px;
+  height: 88px;
+  background: var(--accent-light);
+  border: 1.5px solid var(--accent);
+  border-bottom: none;
+  top: 0;
+  left: 0;
+  transform-origin: bottom center;
+  transform: rotateX(-90deg) translateY(-44px);
+}
+
+.faceRight {
+  position: absolute;
+  width: 88px;
+  height: 260px;
+  background: #f8faff;
+  border: 1.5px solid #bfdbfe;
+  top: 0;
+  left: 180px;
+  transform-origin: left center;
+  transform: rotateY(90deg) translateX(-44px);
+  overflow: hidden;
+}
+
+/* Ventilation slits on right face */
+.vent {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 4px;
+  background: #bfdbfe;
+  border-radius: 2px;
+}
+
+/* ── Front panel zones ── */
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  height: 52px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: filter 0.15s, box-shadow 0.15s;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.zone:hover {
+  filter: brightness(0.96);
+}
+
+.zoneActive {
+  box-shadow: inset 3px 0 0 var(--accent, #0f62fe);
+  filter: brightness(0.94);
+}
+
+.zoneIcon {
+  font-size: 16px;
+  font-style: normal;
+  flex-shrink: 0;
+}
+
+.zoneBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zoneName {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.zoneVal {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1f2328;
+}
+
+/* ── Status lights ── */
+.lightsStrip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  height: 22px;
+  background: #f0f4ff;
+  margin-top: auto;
+}
+
+.light {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.green { background: #16a34a; }
+.off   { background: #d1d5db; }
+
+/* ── IBM Z label ── */
+.ibmLabel {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  padding: 4px 0 6px;
+  background: #ffffff;
+}
+
+/* ── Ground shadow ── */
+.shadow {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-30%);
+  width: 220px;
+  height: 24px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.13) 0%, transparent 70%);
+  border-radius: 50%;
+}

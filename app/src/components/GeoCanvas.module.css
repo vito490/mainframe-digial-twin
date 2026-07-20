@@ -1,0 +1,69 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  /* Aspect ratio 4:3 per dare spazio alla mappa */
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #dde6f5;
+  margin-bottom: 16px;
+}
+
+/* La mappa SVG riempie tutto il container */
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Posizioni geografiche dei cabinet (% sul canvas SVG 560×700) ── */
+/* Milano: pin a x=215,y=108 → 215/560=38.4%, 108/700=15.4%         */
+/* Roma:   pin a x=242,y=368 → 242/560=43.2%, 368/700=52.6%         */
+/* I cabinet sono centrati sul pin, con bottom al pin.               */
+/* Usiamo left/bottom per ancorare la base del cabinet al pin.       */
+
+.cabinetWrap {
+  position: absolute;
+  /* Dimensione cabinet SVG: 280px wide, ma in container relativo lo scaliamo */
+  width: 130px;
+  transform-origin: bottom center;
+  transition: opacity 0.25s, transform 0.25s, filter 0.25s;
+  /* Centra orizzontalmente sul pin */
+  margin-left: -65px;
+}
+
+/* Milano: pin a 38.4% L, 15.4% T → bottom del cabinet al pin */
+.cabinetMilan {
+  left: 38.4%;
+  top: calc(15.4% - 200px); /* sposta sopra il pin */
+}
+
+/* Roma: pin a 43.2% L, 52.6% T */
+.cabinetRome {
+  left: 43.2%;
+  top: calc(52.6% - 200px);
+}
+
+/* Cabinet attivo: pieno, leggermente ingrandito */
+.cabinetActive {
+  z-index: 10;
+  transform: scale(1.08);
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.22));
+  cursor: default;
+}
+
+/* Cabinet non attivo: dimmed, cursore pointer */
+.cabinetDimmed {
+  z-index: 5;
+  opacity: 0.45;
+  filter: grayscale(0.4) drop-shadow(0 4px 10px rgba(0,0,0,0.12));
+  cursor: pointer;
+  transform: scale(0.92);
+}
+
+.cabinetDimmed:hover {
+  opacity: 0.7;
+  filter: grayscale(0.15) drop-shadow(0 4px 14px rgba(0,0,0,0.18));
+  transform: scale(0.95);
+}

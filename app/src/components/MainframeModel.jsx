@@ -30,16 +30,16 @@ const F = {
 // Fiancata destra
 const S = {
   x1: 198, y1: 30,
-  x2: 258, y2: 58,   // shift verso destra+giù (effetto prospettiva)
-  x3: 258, y3: 388,
+  x2: 258, y2: 2,
+  x3: 258, y3: 332,
   x4: 198, y4: 360,
 }
 // Top
 const T = {
-  x1: 28,  y1: 30,
-  x2: 198, y2: 30,
-  x3: 258, y3: 58,
-  x4: 88,  y4: 86,
+  x1: 28,  y1: 30,  // front top-left  (= F.x1, F.y1)
+  x2: 198, y2: 30,  // front top-right (= F.x2, F.y2)
+  x3: 258, y3: 2,   // back top-right  (= S.x2, S.y2)
+  x4: 88,  y4: 2,   // back top-left   (= x1+60, y1-28)
 }
 
 function pts(...coords) {
@@ -315,7 +315,7 @@ export default function MainframeModel({ site, activeSlot, onSlotClick, dimmed }
         ))}
 
         {/* Piede fiancata */}
-        <ellipse cx={S.x2 - 12} cy={S.y3 + 7} rx="6" ry="5"
+        <ellipse cx={S.x2 - 12} cy={S.y3 + 14} rx="6" ry="5"
           fill="#0d0f14" stroke="#22252e" strokeWidth="1"/>
 
         {/* ── Bordo frontale accent (sottilissimo) ── */}

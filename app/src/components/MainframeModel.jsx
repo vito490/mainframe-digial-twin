@@ -30,7 +30,7 @@ const F = {
 // Fiancata destra
 const S = {
   x1: 198, y1: 30,
-  x2: 258, y2: 58,
+  x2: 258, y2: 58,   // shift verso destra+giù (effetto prospettiva)
   x3: 258, y3: 388,
   x4: 198, y4: 360,
 }

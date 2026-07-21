@@ -1,4 +1,5 @@
-import { months } from '../data/sites'
+import { useState } from 'react'
+import { months, softwareCatalogue } from '../data/sites'
 import styles from './DetailDrawer.module.css'
 
 const ENGINE_COLORS = {
@@ -82,42 +83,136 @@ function EnginesPanel({ site }) {
   )
 }
 
-function LparsPanel({ site }) {
+// ── Category colour map ──────────────────────────────────────────────────────
+const CAT_COLORS = {
+  'Operating System': '#0f62fe',
+  'Security':         '#dc2626',
+  'HA / DR':          '#7c3aed',
+  'Database':         '#15803d',
+  'Transaction Mgr':  '#b45309',
+  'Messaging':        '#0369a1',
+  'API Gateway':      '#0891b2',
+  'Monitoring':       '#9333ea',
+  'Scheduler':        '#ca8a04',
+  'Analytics':        '#0284c7',
+  'Container Orch.':  '#15803d',
+  'Dev Tools':        '#6d28d9',
+}
+
+function SoftwareModal({ lpar, accent, onClose }) {
+  const swList = (lpar.software || []).map(id => softwareCatalogue[id]).filter(Boolean)
+
+  // Group by category
+  const groups = {}
+  swList.forEach(sw => {
+    if (!groups[sw.category]) groups[sw.category] = []
+    groups[sw.category].push(sw)
+  })
+
   return (
-    <table className={styles.lparTable}>
-      <thead>
-        <tr>
-          <th>LPAR</th>
-          <th>Tipo</th>
-          <th>MSU Med.</th>
-          <th>% tot</th>
-          <th>Utilizzo</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {site.lpars.map(l => (
-          <tr key={l.name}>
-            <td><strong>{l.name}</strong></td>
-            <td>{l.type}</td>
-            <td>{l.msuMedian}</td>
-            <td>{l.pct}%</td>
-            <td>
-              <div style={{ width: 80 }}>
-                <div
-                  className={styles.bar}
-                  style={{ width: `${l.pct * 2}%`, background: site.accent }}
-                />
+    <div className={styles.swOverlay} onClick={onClose}>
+      <div className={styles.swModal} onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className={styles.swModalHeader} style={{ borderBottom: `2px solid ${accent}` }}>
+          <div>
+            <span className={styles.swModalTitle}>{lpar.name}</span>
+            <span className={styles.swModalSub}>&nbsp;— {lpar.type} · {swList.length} software installati</span>
+          </div>
+          <button className={styles.swClose} onClick={onClose}>✕</button>
+        </div>
+
+        {/* Body */}
+        <div className={styles.swModalBody}>
+          {Object.entries(groups).map(([cat, items]) => (
+            <div key={cat} className={styles.swGroup}>
+              <div className={styles.swGroupLabel} style={{ color: CAT_COLORS[cat] || '#57606a' }}>
+                {cat}
               </div>
-            </td>
-            <td>
-              <span className={`${styles.dot} ${l.status === 'active' ? styles.dotGreen : styles.dotYellow}`} />
-              {l.status}
-            </td>
+              <div className={styles.swCards}>
+                {items.map(sw => (
+                  <div key={sw.id} className={styles.swCard}>
+                    <div className={styles.swCardTop}>
+                      <span className={styles.swName}>{sw.name}</span>
+                      <span className={styles.swVersion} style={{ background: (CAT_COLORS[sw.category] || '#57606a') + '18', color: CAT_COLORS[sw.category] || '#57606a' }}>
+                        v{sw.version}
+                      </span>
+                    </div>
+                    <div className={styles.swDesc}>{sw.description}</div>
+                    {sw.requires.length > 0 && (
+                      <div className={styles.swDeps}>
+                        Requires: {sw.requires.map(r => softwareCatalogue[r]?.name || r).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LparsPanel({ site }) {
+  const [selectedLpar, setSelectedLpar] = useState(null)
+
+  return (
+    <>
+      <table className={styles.lparTable}>
+        <thead>
+          <tr>
+            <th>LPAR</th>
+            <th>Tipo</th>
+            <th>MSU Med.</th>
+            <th>% tot</th>
+            <th>Utilizzo</th>
+            <th>Status</th>
+            <th>SW</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {site.lpars.map(l => (
+            <tr
+              key={l.name}
+              className={styles.lparRow}
+              onClick={() => setSelectedLpar(l)}
+              title={`Clicca per vedere i software di ${l.name}`}
+            >
+              <td><strong className={styles.lparName} style={{ color: site.accent }}>{l.name}</strong></td>
+              <td>{l.type}</td>
+              <td>{l.msuMedian}</td>
+              <td>{l.pct}%</td>
+              <td>
+                <div style={{ width: 80 }}>
+                  <div
+                    className={styles.bar}
+                    style={{ width: `${l.pct * 2}%`, background: site.accent }}
+                  />
+                </div>
+              </td>
+              <td>
+                <span className={`${styles.dot} ${l.status === 'active' ? styles.dotGreen : styles.dotYellow}`} />
+                {l.status}
+              </td>
+              <td>
+                <span className={styles.swBadge} style={{ background: site.accentLight, color: site.accent }}>
+                  {(l.software || []).length}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {selectedLpar && (
+        <SoftwareModal
+          lpar={selectedLpar}
+          accent={site.accent}
+          onClose={() => setSelectedLpar(null)}
+        />
+      )}
+    </>
   )
 }
 

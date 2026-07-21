@@ -167,10 +167,171 @@
   color: #1f2328;
 }
 
+.lparRow {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.lparRow:hover {
+  background: #f0f4ff;
+}
+
+.lparName {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.swBadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  min-width: 22px;
+  text-align: center;
+}
+
 .bar {
   height: 6px;
   border-radius: 3px;
   min-width: 4px;
+}
+
+/* ── Software Modal ── */
+.swOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.swModal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 680px;
+  max-width: 95vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  animation: slideUp 0.18s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.swModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 14px;
+  flex-shrink: 0;
+}
+
+.swModalTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1f2328;
+  letter-spacing: 0.3px;
+}
+
+.swModalSub {
+  font-size: 13px;
+  color: #57606a;
+  font-weight: 400;
+}
+
+.swClose {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #57606a;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.swClose:hover {
+  background: #f3f4f6;
+  color: #1f2328;
+}
+
+.swModalBody {
+  overflow-y: auto;
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.swGroup {}
+
+.swGroupLabel {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 8px;
+}
+
+.swCards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.swCard {
+  background: #f7f8fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.swCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.swName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2328;
+}
+
+.swVersion {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.swDesc {
+  font-size: 11px;
+  color: #57606a;
+  line-height: 1.5;
+}
+
+.swDeps {
+  font-size: 10px;
+  color: #8899aa;
+  margin-top: 4px;
+  font-style: italic;
 }
 
 /* ── Power ── */
